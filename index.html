@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bartender App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: #111; 
+      color: white; 
+      font-family: 'Montserrat', sans-serif; 
+      margin: 0; 
+      height: 100vh; 
+      display: flex; 
+      justify-content: center; 
+      align-items: center;
+    }
+    .page {
+      display: none; 
+      width: 100%; 
+      height: 100%; 
+      padding: 20px;
+      box-sizing: border-box;
+      text-align: center;
+      overflow-y: auto;
+    }
+    h1, h2, h3 { margin: 20px 0; font-weight: 600; }
+
+    input {
+      margin: 10px 0; 
+      padding: 15px; 
+      width: 250px; 
+      border-radius: 8px; 
+      border: none; 
+      font-size: 18px;
+    }
+    button {
+      padding: 10px 15px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: none;
+      background: #0077ff;
+      color: white;
+      cursor: pointer;
+      margin: 5px;
+    }
+    button:hover { opacity: 0.9; }
+    .deleteBtn { background: #d9534f; }
+    .promoteBtn { background: #f0ad4e; }
+    .doneBtn { background: #5cb85c; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-auto-rows: 1fr;
+      gap: 20px;
+      height: calc(100% - 100px);
+      width: 100%;
+    }
+    .tile {
+      display: flex; 
+      justify-content: center; 
+      align-items: center; 
+      font-size: 26px; 
+      font-weight: bold; 
+      border-radius: 15px; 
+      cursor: pointer; 
+      user-select: none; 
+      height: 100%;
+    }
+    .spirit { background: #d9534f; }
+    .soft { background: #0275d8; }
+    .mixer { background: #5cb85c; }
+    .tile:hover { opacity: 0.9; }
+
+    .centerPage {
+      display: flex; 
+      flex-direction: column; 
+      justify-content: center; 
+      align-items: center; 
+      height: 100%;
+    }
+
+    ul { list-style: none; padding: 0; }
+    li { margin: 10px 0; display: flex; justify-content: center; align-items: center; gap: 10px; }
+  </style>
+</head>
+<body>
+  <!-- Login Page -->
+  <div id="loginPage" class="page" style="display:flex; flex-direction:column; justify-content:center; align-items:center;">
+    <h2>Login</h2>
+    <input id="username" placeholder="Username">
+    <input id="password" type="password" placeholder="Password">
+    <button id="loginBtn">Login</button>
+    <p id="loginMsg"></p>
+  </div>
+
+  <!-- Admin Page -->
+  <div id="adminPage" class="page centerPage">
+    <h2>Admin Panel</h2>
+
+    <h3>Add Normal User</h3>
+    <input id="newUser" placeholder="New Username">
+    <input id="newPass" type="password" placeholder="New Password">
+    <button onclick="addUser()">Add User</button>
+
+    <h3>Registered Users:</h3>
+    <ul id="userList"></ul>
+
+    <h3>Add New Admin</h3>
+    <input id="newAdminUser" placeholder="New Admin Username">
+    <input id="newAdminPass" type="password" placeholder="New Admin Password">
+    <button onclick="addAdmin()">Add Admin</button>
+
+    <h3>Registered Admins:</h3>
+    <ul id="adminList"></ul>
+
+    <h3>Orders:</h3>
+    <ul id="orderList"></ul>
+
+    <button onclick="showPage('mainPage')">Go to Main Menu</button>
+    <button onclick="logout()">Logout</button>
+  </div>
+
+  <!-- Main Page -->
+  <div id="mainPage" class="page">
+    <h1>Main Menu</h1>
+    <div class="grid">
+      <div class="tile spirit" onclick="showPage('spiritsPage')">Spirits</div>
+      <div class="tile soft" onclick="showPage('softPage')">Soft Drinks</div>
+      <div class="tile mixer" onclick="showPage('mixersPage')">Mixers</div>
+    </div>
+    <button onclick="logout()">Logout</button>
+  </div>
+
+  <!-- Spirits Page -->
+  <div id="spiritsPage" class="page">
+    <h1>Choose a Spirit</h1>
+    <div class="grid">
+      <div class="tile spirit" ondblclick="chooseSpirit('Vodka')">Vodka</div>
+      <div class="tile spirit" ondblclick="chooseSpirit('Rum')">Rum</div>
+      <div class="tile spirit" ondblclick="chooseSpirit('Whiskey')">Whiskey</div>
+      <div class="tile spirit" ondblclick="chooseSpirit('Gin')">Gin</div>
+    </div>
+    <button onclick="showPage('mainPage')">⬅ Back</button>
+  </div>
+
+  <!-- Soft Drinks Page -->
+  <div id="softPage" class="page">
+    <h1>Choose a Soft Drink</h1>
+    <div class="grid">
+      <div class="tile soft" onclick="makeDrink('', 'Cola')">Cola</div>
+      <div class="tile soft" onclick="makeDrink('', 'Lemonade')">Lemonade</div>
+      <div class="tile soft" onclick="makeDrink('', 'Orange Juice')">Orange Juice</div>
+      <div class="tile soft" onclick="makeDrink('', 'Cranberry')">Cranberry</div>
+    </div>
+    <button onclick="showPage('mainPage')">⬅ Back</button>
+  </div>
+
+  <!-- Mixers Page -->
+  <div id="mixersPage" class="page">
+    <h1>Choose a Mixer</h1>
+    <div class="grid">
+      <div class="tile mixer" onclick="makeDrink('', 'Tonic')">Tonic</div>
+      <div class="tile mixer" onclick="makeDrink('', 'Soda Water')">Soda Water</div>
+      <div class="tile mixer" onclick="makeDrink('', 'Ginger Ale')">Ginger Ale</div>
+    </div>
+    <button onclick="showPage('mainPage')">⬅ Back</button>
+  </div>
+
+  <!-- Choice Page -->
+  <div id="choicePage" class="page">
+    <h1>Mix <span id="chosenSpirit"></span> with:</h1>
+    <div class="grid">
+      <div class="tile soft" onclick="makeDrink(selectedSpirit,'Cola')">Cola</div>
+      <div class="tile soft" onclick="makeDrink(selectedSpirit,'Lemonade')">Lemonade</div>
+      <div class="tile soft" onclick="makeDrink(selectedSpirit,'Orange Juice')">Orange Juice</div>
+      <div class="tile mixer" onclick="makeDrink(selectedSpirit,'Tonic')">Tonic</div>
+      <div class="tile mixer" onclick="makeDrink(selectedSpirit,'Soda Water')">Soda Water</div>
+      <div class="tile mixer" onclick="makeDrink(selectedSpirit,'Ginger Ale')">Ginger Ale</div>
+    </div>
+    <button onclick="showPage('spiritsPage')">⬅ Back</button>
+  </div>
+
+  <!-- Ice Page -->
+  <div id="icePage" class="page centerPage">
+    <h1>Do you want ice?</h1>
+    <div>
+      <button onclick="setIce(true)">Yes</button>
+      <button onclick="setIce(false)">No</button>
+    </div>
+  </div>
+
+  <!-- Result Page -->
+  <div id="resultPage" class="page centerPage">
+    <h1 id="drinkResult"></h1>
+    <button onclick="confirmDrink()">Confirm</button>
+    <button onclick="retryDrink()">Retry</button>
+  </div>
+
+  <script>
+    let selectedSpirit = "";
+    let selectedAddon = "";
+    let addIce = false;
+
+    let users = JSON.parse(localStorage.getItem("users")) || {};
+    let admins = JSON.parse(localStorage.getItem("admins")) || { "Aidenray": "Admin" };
+    let orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+    function login() {
+      const user = document.getElementById("username").value.trim();
+      const pass = document.getElementById("password").value.trim();
+
+      if (admins[user] && admins[user] === pass) {
+        showPage("adminPage");
+        renderUserList();
+        renderAdminList();
+        renderOrders();
+      } else if (users[user] && users[user] === pass) {
+        showPage("mainPage");
+      } else {
+        document.getElementById("loginMsg").innerText = "Invalid login!";
+      }
+    }
+
+    function logout() {
+      showPage("loginPage");
+      document.getElementById("username").value = "";
+      document.getElementById("password").value = "";
+    }
+
+    function showPage(id) {
+      document.querySelectorAll(".page").forEach(p => p.style.display = "none");
+      document.getElementById(id).style.display = "block";
+    }
+
+    function chooseSpirit(spirit) {
+      selectedSpirit = spirit;
+      document.getElementById("chosenSpirit").innerText = spirit;
+      showPage("choicePage");
+    }
+
+    function makeDrink(spirit, addon) {
+      selectedSpirit = spirit;
+      selectedAddon = addon;
+      showPage("icePage");
+    }
+
+    function setIce(choice) {
+      addIce = choice;
+      let message = selectedSpirit ? `${selectedSpirit} with ${selectedAddon}` : `${selectedAddon}`;
+      if (addIce) message += " + Ice";
+      document.getElementById("drinkResult").innerText = `You made: ${message}`;
+      showPage("resultPage");
+    }
+
+    function confirmDrink() {
+      let message = selectedSpirit ? `${selectedSpirit} with ${selectedAddon}` : `${selectedAddon}`;
+      if (addIce) message += " + Ice";
+
+      orders.push(message);
+      localStorage.setItem("orders", JSON.stringify(orders));
+      renderOrders();
+
+      selectedSpirit = "";
+      selectedAddon = "";
+      addIce = false;
+      showPage("mainPage");
+    }
+
+    function retryDrink() {
+      if (selectedSpirit) {
+        showPage("choicePage");
+      } else {
+        showPage("mainPage");
+      }
+    }
+
+    // User functions
+    function addUser() {
+      const newUser = document.getElementById("newUser").value.trim();
+      const newPass = document.getElementById("newPass").value.trim();
+      if (newUser && newPass) {
+        users[newUser] = newPass;
+        localStorage.setItem("users", JSON.stringify(users));
+        document.getElementById("newUser").value = "";
+        document.getElementById("newPass").value = "";
+        renderUserList();
+      }
+    }
+
+    function deleteUser(user) {
+      delete users[user];
+      localStorage.setItem("users", JSON.stringify(users));
+      renderUserList();
+    }
+
+    function promoteUser(user) {
+      if (users[user]) {
+        admins[user] = users[user];
+        delete users[user];
+        localStorage.setItem("users", JSON.stringify(users));
+        localStorage.setItem("admins", JSON.stringify(admins));
+        renderUserList();
+        renderAdminList();
+      }
+    }
+
+    function renderUserList() {
+      const list = document.getElementById("userList");
+      list.innerHTML = "";
+      Object.keys(users).forEach(u => {
+        const li = document.createElement("li");
+        li.textContent = u;
+        const delBtn = document.createElement("button");
+        delBtn.textContent = "Delete";
+        delBtn.className = "deleteBtn";
+        delBtn.onclick = () => deleteUser(u);
+
+        const promoteBtn = document.createElement("button");
+        promoteBtn.textContent = "Promote to Admin";
+        promoteBtn.className = "promoteBtn";
+        promoteBtn.onclick = () => promoteUser(u);
+
+        li.appendChild(delBtn);
+        li.appendChild(promoteBtn);
+        list.appendChild(li);
+      });
+    }
+
+    // Admin functions
+    function addAdmin() {
+      const newAdmin = document.getElementById("newAdminUser").value.trim();
+      const newPass = document.getElementById("newAdminPass").value.trim();
+      if (newAdmin && newPass) {
+        admins[newAdmin] = newPass;
+        localStorage.setItem("admins", JSON.stringify(admins));
+        document.getElementById("newAdminUser").value = "";
+        document.getElementById("newAdminPass").value = "";
+        renderAdminList();
+      }
+    }
+
+    function deleteAdmin(admin) {
+      if (admin === "Aidenray") {
+        alert("You cannot delete the default Admin!");
+        return;
+      }
+      delete admins[admin];
+      localStorage.setItem("admins", JSON.stringify(admins));
+      renderAdminList();
+    }
+
+    function renderAdminList() {
+      const list = document.getElementById("adminList");
+      list.innerHTML = "";
+      Object.keys(admins).forEach(a => {
+        const li = document.createElement("li");
+        li.textContent = a;
+        if (a !== "Aidenray") {
+          const btn = document.createElement("button");
+          btn.textContent = "Delete";
+          btn.className = "deleteBtn";
+          btn.onclick = () => deleteAdmin(a);
+          li.appendChild(btn);
+        }
+        list.appendChild(li);
+      });
+    }
+
+    // Orders functions
+    function renderOrders() {
+      const list = document.getElementById("orderList");
+      list.innerHTML = "";
+      orders.forEach((order, i) => {
+        const li = document.createElement("li");
+        li.textContent = order;
+        const doneBtn = document.createElement("button");
+        doneBtn.textContent = "Done";
+        doneBtn.className = "doneBtn";
+        doneBtn.onclick = () => completeOrder(i);
+        li.appendChild(doneBtn);
+        list.appendChild(li);
+      });
+    }
+
+    function completeOrder(index) {
+      orders.splice(index, 1);
+      localStorage.setItem("orders", JSON.stringify(orders));
+      renderOrders();
+    }
+
+    document.getElementById("loginBtn").addEventListener("click", login);
+
+    showPage("loginPage");
+  </script>
+</body>
+</html>
